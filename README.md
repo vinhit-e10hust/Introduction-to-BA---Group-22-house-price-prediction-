@@ -1,59 +1,246 @@
 # House Price Prediction for a Real Estate Listing Platform
 
-**Introduction to Business Analytics | Group 22 | Hanoi University of Science and Technology**
+**Business Analytics | Group 22 | Group Project**
 
-This repository contains the source code and supporting materials for Group 22's end-to-end house-price analytics project. It covers data profiling, synthetic contextual-feature generation, data integration and cleaning, exploratory analysis, regression modelling, evaluation, and a Streamlit-based prediction application.
+> **Project proposal and implementation roadmap.** This README defines the project scope, planned approach, and team workflow. It does not imply that any module, model, or deployment has already been completed.
 
-The project uses the Ames, Iowa housing dataset from Kaggle. The target variable is `SalePrice` (USD). Additional contextual variables are simulated or derived for analytical experimentation; they are not verified geographical or macroeconomic observations.
+## 1. Project Overview
 
-## 1. Repository structure
+Real estate listing platforms need a fast and defensible way to estimate property prices. Setting an asking price too high may discourage potential buyers, while setting it too low may reduce a seller's return.
+
+This project addresses the business question:
+
+> **Given a property's characteristics and location, what is its estimated market price, and how confident is that estimate?**
+
+Group 22 will develop an **end-to-end Business Analytics solution** that combines data exploration, data preparation, feature engineering, regression modeling, deployment, and post-deployment monitoring. The intended outcome is a property valuation tool that presents an estimated price alongside an uncertainty range.
+
+### Project objectives
+
+- Understand the factors associated with residential property prices.
+- Combine a real housing dataset with documented synthetic contextual features.
+- Build and compare regression models using a reproducible evaluation process.
+- Translate analytical findings into business recommendations for property valuation.
+- Deploy a usable valuation interface and establish a monitoring workflow.
+
+### Intended users and business value
+
+| Stakeholder | Potential value |
+| --- | --- |
+| Property buyers | Reference price when evaluating listings |
+| Property sellers | Support for setting an initial asking price |
+| Real estate agents | Consistent, data-informed valuation assistance |
+| Listing platform | Scalable price estimation and quality monitoring |
+
+The predicted price is intended as **decision support**, not a replacement for a professional appraisal.
+
+## 2. Data Sources
+
+The project requires two sources:
+
+### 2.1 Kaggle housing data (required)
+
+**[House Prices – Advanced Regression Techniques](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques)**
+
+This dataset describes residential properties in **Ames, Iowa, USA**, including attributes such as living area, building condition, construction year, neighborhood, and historical sale price. The target variable is **`SalePrice`** (USD).
+
+The Kaggle `train.csv` contains labeled sales observations; its `test.csv` does not include `SalePrice`. The team will reserve labeled data for model validation and final evaluation rather than treating Kaggle's unlabeled test set as a ground-truth evaluation set.
+
+### 2.2 Synthetic contextual data (required)
+
+The team will **generate additional features in Python** and document their assumptions. Potential extensions include:
+
+| Feature group | Examples | Purpose |
+| --- | --- | --- |
+| Neighborhood accessibility | Simulated distances to schools, hospitals, and public transport | Explore local convenience |
+| Property history | Renovation indicators and renovation age | Capture condition-related context |
+| Listing activity | Simulated days on market | Explore market activity; use only when known at prediction time |
+| Macroeconomic context | Simulated interest-rate and housing-price-index trends | Illustrate possible market conditions |
+
+All synthetic fields will be described in a **Data Dictionary** containing their name, data type, unit, valid range, and generation logic or business assumption. Synthetic features are not real geocoded measurements or verified economic observations and must be labeled accordingly.
+
+## 3. Business Analytics Workflow
+
+The work is structured into **eight modules** following the end-to-end analytics lifecycle.
+
+```mermaid
+flowchart TD
+    A[Business Understanding & Synthetic Data Generation] --> B[Exploratory Data Analysis]
+    A --> C[Data Cleaning]
+    B --> D[Feature Engineering]
+    C --> D
+    D --> E[Model Development & Evaluation]
+    E --> F[Model Deployment]
+    E --> G[Model Monitoring Design]
+    F --> G
+    B --> H[Final Report & Presentation]
+    G --> H
+```
+
+| Module | Focus | Planned activities | Expected deliverables |
+| --- | --- | --- | --- |
+| **M1** | Business Understanding & Data Generation | Define valuation problem, business KPIs, generate synthetic data, document assumptions | Business scope, supplementary dataset, Data Dictionary |
+| **M2** | Exploratory Data Analysis | Study distributions, missingness, outliers, correlations, and price patterns | EDA notebook, visualizations, business insights |
+| **M3** | Data Cleaning | Review missing values, duplicates, categorical inconsistencies, and outliers | Cleaning pipeline, before/after quality report |
+| **M4** | Feature Engineering | Create derived attributes, encode categories, scale where needed, assess multicollinearity and target skew | Reusable preprocessing pipeline, feature documentation |
+| **M5** | Model Development & Evaluation | Compare regression algorithms, cross-validate, tune models, analyze residuals and errors | Model comparison, evaluation report, selected model |
+| **M6** | Model Deployment | Serve price estimates and prediction ranges through an API and demo UI | Deployed API and valuation application |
+| **M7** | Model Monitoring | Track incoming-data drift and prediction error when actual sale prices become available | Monitoring report/dashboard, retraining triggers |
+| **M8** | Final Report & Presentation | Summarize analysis, business implications, limitations, and demonstrate the system | Final PDF report, PPTX slides, live/recorded demo |
+
+### Planned handoff flow
+
+1. **Data Engineering → Data Analysis / ML:** share datasets, schema, Data Dictionary, and cleaning decisions.
+2. **Data Analysis → Team:** share explanatory charts and documented business insights.
+3. **Feature Engineering / Modeling → Evaluation:** share preprocessing pipeline, model candidates, and training configuration.
+4. **Modeling / Evaluation → Deployment:** share the selected model, input schema, error metrics, and method for producing a prediction range.
+5. **Deployment / Evaluation → Monitoring:** share inference logs, reference feature distributions, and monitoring rules.
+6. **All roles → Reporting:** contribute their own methodology, results, limitations, and recommendations.
+
+Some activities can proceed in parallel; notably, EDA and deterministic cleaning, and early UI/API preparation while modeling is in progress.
+
+## 4. Planned Analytical Techniques
+
+### Data understanding and preparation
+
+- **Data profiling:** missing-value counts, data types, ranges, and uniqueness checks.
+- **EDA and visualization:** histograms, boxplots, scatterplots, grouped price comparisons, and correlation heatmaps.
+- **Outlier detection:** IQR-based flags and contextual review rather than automatic deletion.
+- **Cleaning and validation:** documented missing-value policies, categorical normalization, schema checks, and duplicate detection.
+- **Synthetic generation:** Python-based sampling with reproducible seeds and stated business assumptions.
+
+### Feature engineering and modeling
+
+- Derived features such as house age, total area, renovation indicators, and amenity accessibility scores.
+- Categorical encoding, numerical scaling where appropriate, feature selection, and multicollinearity checks (e.g., VIF).
+- Target transformation (e.g., log price) when justified by the training distribution.
+- Candidate regressors: **Linear Regression, Ridge, Lasso, Random Forest, XGBoost and/or LightGBM**.
+- **K-fold cross-validation**, train-only preprocessing, hyperparameter tuning, and residual analysis.
+
+### Evaluation metrics
+
+| Metric | Interpretation |
+| --- | --- |
+| **MAE** | Mean absolute price error in USD |
+| **RMSE** | Square-root mean squared price error; penalizes large errors |
+| **MAPE** | Percentage prediction error, with attention to its limitations |
+| **R²** | Proportion of target variation explained on the evaluation sample |
+
+Model choice will consider **accuracy, interpretability, robustness, and business impact**, not just a single metric. The project will also evaluate methods for reporting a suitable **prediction interval**, which is distinct from a confidence interval for an average estimate.
+
+### Deployment and monitoring
+
+- **API:** FastAPI or Flask (planned).
+- **Demo UI:** Streamlit (planned).
+- **Hosting:** free-tier cloud platform such as Render, Hugging Face Spaces, or Streamlit Community Cloud, subject to platform constraints.
+- **Monitoring:** feature-distribution drift, rolling MAE/RMSE when actual sale prices are available, and documented retraining thresholds; Evidently is a possible tool.
+
+**Prediction-time availability:** Features known only after a transaction, such as actual days on market or a future sale date, cannot be assumed available for an initial-listing valuation. Synthetic contextual features must either be reproducibly generated for new listings, replaced by actual observable data, or excluded from the deployed model.
+
+## 5. Team Organization
+
+The team consists of **five members**, with responsibility areas proposed as follows. Ownership can be adjusted based on practical skills and workload.
+
+| Role | Primary scope | Key handoff |
+| --- | --- | --- |
+| **ML Engineer – Modeling** | M4–M5 | Preprocessing, model training, model artifacts |
+| **ML Engineer – Evaluation** | M5 and monitoring design in M7 | Metrics, validation, residuals, uncertainty analysis |
+| **Data Engineer (Lead)** | M1 and M3 | Supplementary data, cleaning rules, Data Dictionary |
+| **MLOps Engineer** | M6 and implementation of M7 | API, UI, cloud deployment, dashboard |
+| **Data Analyst / Business Analyst** | M1, M2 and M8 coordination | EDA insights, business interpretation, report coordination |
+
+Each member owns and documents their technical contribution; the final report and presentation are a **shared team responsibility**.
+
+## 6. Proposed Project Schedule
+
+The assignment suggests an adjustable **eight-week** plan. Actual deadlines will follow instructor announcements.
+
+| Period | Planned milestones |
+| --- | --- |
+| **Weeks 1–3** | Business scope, Kaggle and synthetic data, EDA, cleaning checkpoint |
+| **Weeks 4–5** | Feature engineering, model comparison, cross-validation checkpoint |
+| **Weeks 6–7** | API/UI deployment, monitoring dashboard and triggers checkpoint |
+| **Week 8** | Integration testing, documentation, final report and presentation |
+
+## 7. Repository Organization (Proposed)
+
+The repository will be organized around the following structure as development progresses. Not all folders or files are expected to exist at project initiation.
 
 ```text
 .
-├── house-prices-advanced-regression-techniques/
-│   ├── train.csv
-│   ├── test.csv
-│   └── data_description.txt
+├── house-prices-advanced-regression-techniques/   # Kaggle source files
 ├── data/
-│   ├── synthetic/                 # Generated contextual features
-│   └── processed/                 # Integrated and cleaned datasets
-├── docs/                          # Data, modelling and deployment notes
-├── models/
-│   └── house_price.joblib         # Generated by the training step
-├── reports/
-│   ├── data_quality/              # Profiling and quality reports
-│   ├── figures/eda/                # EDA visualisations
-│   ├── modeling/                   # Metrics, metadata and predictions
-│   └── monitoring/                 # Reference profile and runtime logs
+│   ├── synthetic/                           # Generated contextual data
+│   └── processed/                           # Integrated / prepared datasets
+├── notebooks/                               # EDA and modeling experiments
 ├── src/
-│   ├── data/                       # Profiling, generation, integration, cleaning
-│   ├── eda/                        # Exploratory analysis notebooks
-│   ├── models/                     # Training, feature pipeline and prediction
-│   └── app_deploy/                 # Streamlit inference, validation and monitoring
-├── streamlit_app.py                # Streamlit entry point
-├── requirements.txt
-└── .python-version
+│   ├── data/                                # Data generation / validation
+│   ├── features/                            # Feature processing
+│   ├── models/                              # Model training and evaluation
+│   └── monitoring/                          # Drift and performance checks
+├── api/                                     # Prediction service
+├── app/                                     # Streamlit UI
+├── docs/                                    # Dictionary and technical decisions
+├── reports/                                 # Charts, monitoring, final outputs
+├── tests/                                   # Automated checks
+├── requirements.txt                         # Python dependencies (when finalized)
+└── README.md
 ```
 
-Generated files under `data/processed/`, `data/synthetic/`, and the trained model artifact may not be present in a fresh clone. The commands below recreate the required pipeline outputs.
+## 8. Development Principles
 
-## 2. Environment requirements
+- **Reproducibility:** fixed random seeds, explicit dependencies, and rerunnable scripts.
+- **No leakage:** any learned imputation, scaling, or feature selection must be fitted within training folds only. Do not use `SalePrice`-derived inputs to predict `SalePrice`.
+- **Honest data provenance:** distinguish Kaggle measurements, derived variables, and simulated variables.
+- **Separation of concerns:** organize data, analysis, modeling, and deployment code independently.
+- **Quality assurance:** validate joins, row counts, IDs, expected schema, and permissible values.
+- **Collaborative development:** develop on feature branches, use pull requests, and document interfaces at each handoff.
+- **Original implementation:** all source code is written by team members, consistent with the assignment's prohibition of no-code/AutoML platforms.
 
-- Python **3.12.10** (specified in `.python-version`).
-- pip.
-- A Windows, macOS, or Linux environment.
-- Internet access for installing Python packages. The Kaggle Ames `train.csv` and `test.csv` files are included in the repository under `house-prices-advanced-regression-techniques/`.
+## 9. Expected Final Deliverables
 
-All commands should be run from the repository root directory.
+As specified by the assignment:
 
-### 2.1 Clone the repository
+1. **Source code:** GitHub repository with notebooks and scripts.
+2. **Data Dictionary:** Excel or Markdown file.
+3. **Deployed valuation tool and API:** accessible live link.
+4. **Monitoring dashboard or report:** notebook or Evidently-based report.
+5. **Final report and slides:** PDF and PPTX.
+
+## 10. Scope and Limitations
+
+- The base dataset covers **historical sales in Ames, Iowa**. Results are not directly generalizable to other cities or the current real-estate market without additional data and validation.
+- Synthetic data is designed to demonstrate contextual feature engineering; it does not establish observed causal relationships or guarantee better predictions.
+- An estimated sale price is **not a formal appraisal** and should be accompanied by an explanation of uncertainty and known limitations.
+- Monitoring prediction error requires observed sale prices to arrive after prediction; until then, only input quality and drift can be assessed directly.
+
+---
+
+**Course:** Business Analytics  
+**Team:** Group 22  
+**Project:** House Price Prediction for a Real Estate Listing Platform  
+**Primary assignment:** `RealEstate_House_Price_Prediction_Project_Announcement.pdf`
+
+## 11. Reproducibility and Execution Guide
+
+This section provides instructions for the instructor or another reviewer to clone the repository, prepare an isolated Python environment, install dependencies, and rerun the main data-processing, modelling, and deployment workflow. Run commands from the repository root unless otherwise stated.
+
+### 11.1 Prerequisites
+
+- Python **3.12.10** (the version specified in `.python-version`).
+- Git and pip.
+- Internet access to install Python dependencies.
+- The Kaggle Ames housing source files, `train.csv` and `test.csv`, located in `house-prices-advanced-regression-techniques/` in the repository.
+
+### 11.2 Clone the repository
 
 ```bash
 git clone https://github.com/vinhit-e10hust/Introduction-to-BA---Group-22-house-price-prediction-.git
 cd Introduction-to-BA---Group-22-house-price-prediction-
 ```
 
-### 2.2 Create and activate a virtual environment
+### 11.3 Create and activate a virtual environment
+
+A virtual environment isolates project dependencies from other Python projects.
 
 **Windows PowerShell**
 
@@ -62,7 +249,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks activation, run the following command for the current terminal session and activate again:
+If PowerShell blocks script activation, allow it for the current terminal session only, then activate the environment:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
@@ -76,149 +263,76 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 2.3 Install dependencies
+### 11.4 Install and verify dependencies
 
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-```
-
-Verify the environment:
-
-```bash
 python --version
 python -m pip check
 ```
 
-The expected Python version is 3.12.10. The dependency versions are pinned in `requirements.txt`.
+The expected interpreter version is Python 3.12.10. Run the following commands only after the virtual environment has been activated.
 
-## 3. Reproducibility: run the data pipeline
+### 11.5 Re-run the data engineering pipeline
 
-The data pipeline is implemented as sequential Python scripts in `src/data/`. Run them from the repository root and in the order below because each stage consumes files generated by the preceding stage.
-
-### Step 1 — Profile the source datasets
+Execute the data scripts in the following order because later stages depend on files produced by earlier stages:
 
 ```bash
 python src/data/01_profile.py
-```
-
-This reads the source train and test files and creates profiling reports in `reports/data_quality/`, including data types, missing-value counts, missing-value percentages, and unique-value counts.
-
-### Step 2 — Generate synthetic contextual features
-
-```bash
 python src/data/02_generate_synthetic.py
-```
-
-This creates `data/synthetic/contextual_features.csv`. The generator uses NumPy's random generator with seed **42**. The additional fields include simulated distances to amenities, renovation-related variables, days on market, and hypothetical macroeconomic indicators.
-
-These features are simulated or derived, not real geospatial measurements or verified historical economic data.
-
-### Step 3 — Integrate source and synthetic data
-
-```bash
 python src/data/03_integrate.py
-```
-
-The script joins the contextual features to the original train and test datasets using `Id`. It validates one-to-one matching and writes:
-
-- `data/processed/train_extended.csv`
-- `data/processed/test_extended.csv`
-
-### Step 4 — Apply deterministic data cleaning
-
-```bash
 python src/data/04_clean.py
-```
-
-This stage trims whitespace in categorical fields and checks selected numeric fields for invalid negative values. It deliberately preserves meaningful Ames absence categories and does not perform statistical imputation at this stage. Learned preprocessing is handled inside the modelling pipeline to reduce data leakage.
-
-Outputs:
-
-- `data/processed/train_cleaned.csv`
-- `data/processed/test_cleaned.csv`
-
-### Step 5 — Validate the processed datasets
-
-```bash
 python src/data/05_validate.py
-```
-
-The validation script checks row counts, unique and aligned property IDs, target-variable preservation, train/test feature-schema consistency, and the validity of generated distance variables. A successful run prints a validation-pass message.
-
-### Step 6 — Generate data-quality reports
-
-```bash
 python src/data/06_quality_report.py
 ```
 
-This produces missing-value and IQR-based outlier reports for the extended and cleaned datasets in `reports/data_quality/`. Outlier flags are diagnostic; they do not automatically imply that observations are deleted.
+The pipeline profiles the source data, generates documented synthetic contextual features, integrates them with the source records, applies deterministic cleaning, validates the processed datasets, and generates data-quality reports. The generated datasets and reports are written to the project data and reports directories as defined by the scripts.
 
-## 4. Reproducibility: train and evaluate the model
+### 11.6 Re-run model training and evaluation
 
-After completing the data pipeline, train the regression candidates and generate the model artifact:
+After the data pipeline has completed successfully, train and evaluate the regression models:
 
 ```bash
 python -m src.models.train --threads 2
 ```
 
-The training script uses the cleaned labelled dataset at `data/processed/train_cleaned.csv` by default. It compares a median baseline and regression models including Linear Regression, Ridge, Lasso, Random Forest, and XGBoost. Model preprocessing and feature selection are implemented in the training pipeline. The workflow uses five-fold cross-validation, a fixed split seed, a historical calibration subset, and a 2010 holdout cohort.
+The training workflow creates the model artifact `models/house_price.joblib` and writes model-comparison, holdout-evaluation, prediction, metadata, and diagnostic outputs under `reports/modeling/`. Training duration depends on the available hardware.
 
-The `--threads 2` argument limits XGBoost/Random Forest parallelism and is suitable for a modest local machine. Training can take several minutes or longer depending on hardware.
+The model artifact is generated by the training command. A pre-existing `.joblib` file is therefore not required to reproduce the training workflow.
 
-On successful completion, the script creates:
+### 11.7 Run batch prediction
 
-| Output | Description |
-| --- | --- |
-| `models/house_price.joblib` | Serialized model bundle and prediction-interval calibration value |
-| `reports/modeling/model_comparison.csv` | Cross-validation and holdout model comparison |
-| `reports/modeling/holdout_metrics.csv` | Holdout evaluation metrics |
-| `reports/modeling/holdout_predictions.csv` | Predictions and evaluation records for the holdout cohort |
-| `reports/modeling/model_metadata.json` | Selected model, parameters, split sizes and reproducibility metadata |
-| `reports/modeling/outlier_sensitivity.csv` | Outlier-sensitivity diagnostics |
-| `reports/modeling/vif.csv` | Variance inflation factor diagnostics |
-| `reports/modeling/residuals.png` | Residual diagnostic plot |
-
-The model artifact is generated locally by this training command; it is not required to be committed to Git. This is intentional so that the instructor can reproduce it from the source code and the included input data.
-
-### 4.1 Run batch prediction
-
-Once the model artifact has been generated, predictions can be produced for the cleaned Kaggle test set:
+After successful model training, run inference on the cleaned test dataset:
 
 ```bash
 python -m src.models.predict data/processed/test_cleaned.csv --output reports/modeling/test_predictions.csv
 ```
 
-The output contains the predicted sale price, lower and upper prediction bounds, and predicted USD per square metre.
+The predictions are written to `reports/modeling/test_predictions.csv`.
 
-## 5. Run the Streamlit application
+### 11.8 Launch the Streamlit application
 
-The Streamlit interface loads the model bundle from `models/house_price.joblib`. Therefore, complete the data preparation and model-training steps before starting the application.
+Once `models/house_price.joblib` has been generated, start the application:
 
 ```bash
 streamlit run streamlit_app.py
 ```
 
-Streamlit prints a local URL in the terminal (normally `http://localhost:8501`). Open that address in a browser.
+Open the local URL printed by Streamlit in a web browser (normally `http://localhost:8501`). The application provides the user interface for property-price prediction. Press `Ctrl+C` in the terminal to stop the application.
 
-The application provides:
-- A prediction interface for an Ames-format CSV file or an editable sample property.
-- Input validation before inference.
-- Predicted sale prices and nominal 90% prediction intervals.
-- Feature-contribution explanations.
-- A monitoring view for request logs and input-distribution drift.
+### 11.9 Complete execution order
 
-To stop the application, press `Ctrl+C` in the terminal.
-
-## 6. Run order — quick reference
-
-For a clean environment, the complete command sequence is:
+For convenience, the complete sequence after cloning the repository is:
 
 ```bash
-# 1. Install dependencies (after creating/activating the virtual environment)
+# Create and activate the virtual environment first (see Section 11.3).
+
+# Install dependencies
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
-# 2. Rebuild data and quality reports
+# Run data engineering
 python src/data/01_profile.py
 python src/data/02_generate_synthetic.py
 python src/data/03_integrate.py
@@ -226,54 +340,23 @@ python src/data/04_clean.py
 python src/data/05_validate.py
 python src/data/06_quality_report.py
 
-# 3. Train and evaluate; creates models/house_price.joblib
+# Train and evaluate the model
 python -m src.models.train --threads 2
 
-# 4. Optional batch inference
+# Run batch prediction
 python -m src.models.predict data/processed/test_cleaned.csv --output reports/modeling/test_predictions.csv
 
-# 5. Launch the interactive application
+# Launch the application
 streamlit run streamlit_app.py
 ```
 
-## 7. Troubleshooting
+### 11.10 Troubleshooting and reproducibility notes
 
-**The application reports that the model file cannot be found.**  
-Run `python -m src.models.train --threads 2` from the repository root and confirm that `models/house_price.joblib` exists.
+- **Missing model artifact:** run the training command in Section 11.6 before launching the application or batch prediction.
+- **Missing processed CSV files:** verify that the source Kaggle files are present, then rerun the data pipeline in the prescribed order.
+- **Dependency or import errors:** verify that the virtual environment is active and that Python reports version 3.12.10; then reinstall the packages from `requirements.txt`.
+- **Working directory:** run project commands from the repository root so that relative data and output paths resolve correctly.
+- **Synthetic data:** the contextual-feature generator uses a fixed random seed. These fields are simulated or derived for analytical experimentation and must not be interpreted as verified geographic or macroeconomic observations.
+- **Model reproducibility:** fixed random seeds and recorded metadata support repeatability, although small numerical differences may occur across hardware and software environments.
+- **Evaluation scope:** reported holdout performance describes the historical Ames dataset and does not establish performance in other cities or current housing markets.
 
-**A data-processing script cannot find an input CSV.**  
-Confirm that the original `train.csv` and `test.csv` files exist in `house-prices-advanced-regression-techniques/`. Run the data scripts in the order specified in Section 3.
-
-**Python imports fail or package versions conflict.**  
-Activate the project's virtual environment, verify Python 3.12.10, and reinstall dependencies using `python -m pip install -r requirements.txt`. Run commands from the repository root.
-
-**The Streamlit application starts but prediction fails.**  
-Check that model training completed successfully, the generated artifact is at `models/house_price.joblib`, and the uploaded CSV follows the Ames input schema expected by the application.
-
-## 8. Reproducibility and interpretation notes
-
-- The synthetic feature-generation script uses a fixed random seed (42); model splitting and cross-validation also use fixed seeds defined in the modelling modules.
-- The model's imputation, encoding, scaling (where applicable), and feature selection are fitted as part of the training pipeline rather than being learned from the holdout data.
-- The holdout evaluation is based on historical Ames transactions and should not be interpreted as evidence of performance in other cities or current housing markets.
-- Synthetic contextual features are experimental assumptions. They should not be presented as observed neighbourhood or macroeconomic facts.
-- Prediction intervals are calibrated on a separate historical calibration subset. Their nominal coverage is not a guarantee of coverage under distribution shift.
-- Re-running training may take time and can produce small numerical differences across hardware or library/runtime implementations, even with fixed random seeds.
-
-## 9. Exploratory analysis
-
-The notebooks in `src/eda/` contain the group's exploratory analysis and supporting tables/visualisations. They can be opened with Jupyter after installing the project dependencies:
-
-```bash
-python -m pip install jupyter
-jupyter notebook
-```
-
-Open the relevant notebook under `src/eda/`. The reproducible core data-preparation and modelling pipeline is documented in Sections 3–4 above.
-
-## 10. Data source and project scope
-
-The primary dataset is [Kaggle — House Prices: Advanced Regression Techniques](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques). The dataset describes historical residential transactions in Ames, Iowa, USA. The model is a decision-support prototype and is not a formal property appraisal.
-
-**Course:** Introduction to Business Analytics  
-**Team:** Group 22  
-**Project:** House Price Prediction for a Real Estate Listing Platform
